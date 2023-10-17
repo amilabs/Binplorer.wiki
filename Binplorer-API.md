@@ -1,7 +1,6 @@
 Binplorer’s API can query information about BNB Chain tokens, balances, addresses, history of transactions, contracts, and custom structures. 
 
-The same API is available for [Ethplorer](https://ethplorer.io) (Ethereum mainnet explorer).
->For the Ethplorer API, consider BNB as ETH (in endpoints and responses)
+The same API is available for [Ethplorer](https://github.com/EverexIO/Ethplorer/wiki/ethplorer-api) (Ethereum mainnet explorer).
 
 >There is no warranty for the provided data.
 >By using the code, APIs, or widgets, you hereby agree with the [Terms of Usage and Privacy Policy](https://binplorer.com/privacy).
