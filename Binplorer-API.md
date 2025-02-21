@@ -1,11 +1,11 @@
 Binplorer’s API can query information about BNB Chain tokens, balances, addresses, history of transactions, contracts, and custom structures. 
 
-The same API is available for [Ethplorer](https://github.com/EverexIO/Ethplorer/wiki/ethplorer-api) (Ethereum mainnet explorer).
+The same API is available for [Ethplorer](https://github.com/EverexIO/Ethplorer/wiki/ethplorer-api) (Ethereum mainnet explorer) and for the [other chains.](#supported-chains)
 
 >There is no warranty for the provided data.
 >By using the code, APIs, or widgets, you hereby agree with the [Terms of Usage and Privacy Policy](https://binplorer.com/privacy).
 >
->The API service is offered for free, but you must place references to the Binplorer API on your website. Alternatively, you can use Binplorer's direct links to transactions or addresses.
+>The API service is free, but you must place references to the Binplorer API on your website. Alternatively, you can use Binplorer's direct links to transactions or addresses.
 
 
 
@@ -35,16 +35,25 @@ See personal API key usage limits below:
 
 # API Index
 
-## Servers
+## Supported chains
 
 Binplorer exposes the same endpoints and API Keys for the [BNB Chain explorer](https://binplorer.com) and the [Ethereum Mainnet](https://ethplorer.io) at different base addresses:
 
+>For the blockchains other than Ethereum, consider ETH as it's own gas token in endpoints and responses. (BNB for BNB Chain, etc)
+
+
 Network | Address
 --------|--------
-BNB Chain | https://api.binplorer.com/
-Ethereum Mainnet | https://api.ethplorer.io/
-Ethereum Testnet Goerli | https://goerli-api.ethplorer.io/
+**BNB Chain** | https://api.binplorer.com/
+**Ethereum Mainnet** | https://api.ethplorer.io/
 Ethereum Testnet Sepolia |https://sepolia-api.ethplorer.io/
+Ethereum Testnet Holesky |https://holesky-api.ethplorer.io/
+**Linea chain Mainnet** | https://api.lineaplorer.build/
+**Blast L2 Mainnet** | https://api.blastplorer.info/
+Blast L2 Testnet Sepolia | https://sepolia-api.blastplorer.info/
+Deprecated networks:
+~~Ethereum Testnet Goerli~~ | ~https://goerli-api.ethplorer.io/~
+
 
 ## API Methods
 
@@ -69,7 +78,7 @@ An API token must be provided in the `apiKey` URL parameter for all methods.
 
 ***
 
-### Get the last block
+### Get last block
 
 Returns the number of the last processed block on the chain.
 
@@ -122,7 +131,6 @@ Returns information about a token defined by its contract address.
             volume24h:       # 24 hours volume,
             ts:              # last rate update timestamp,
         },
-        publicTags: []       # [optional] one or more tags from https://binplorer.com/tag/,
         owner:               # token owner address,
         countOps:            # total count of token operations,
         txsCount:            # total number of transactions with token address,
@@ -177,11 +185,11 @@ Returns information about an address.
 
 **Request**
 
-    /getAddressInfo/{address}?token={contract address}&showETHTotals=false&showTxsCount=false
+    /getAddressInfo/{address}?token={contract address}
 
 Additional parameters:
 
-    token: {contract address}   # The response includes balances for all tokens in possession by the address, if any. To provide entries only for some token or tokens, specify them in the request URL.
+    token: {contract address}   # The response includes balances for all tokens in posession by the address, if any. To provide entries only for some token or tokens, specify them in the request URL.
     showETHTotals: [true|false] # To add the total values of incoming and outgoing transactions for each token, set `showETHTotals` to `true`. Values are provided in **ETH**.
     showTxsCount: [true|false] # To add the total number of incoming and outgoing transactions for address, set `showTxsCount` to `true`.
 
@@ -458,9 +466,10 @@ Additional params
     {
         holders: [
             {
-                address:   # address of the holder,
-                balance:   # token balance,
-                share:     # share of the holder in percent
+                address:    # address of the holder,
+                rawBalance: # exact token balance, as a string,
+                balance:    # token balance as float,
+                share:      # share of the holder in percent
             },
             ...
         ]
@@ -476,6 +485,8 @@ Shows top 100 token holders:
 ### Get new tradable tokens
 
 Returns an array containing up to 100 new tradable tokens sorted by creation time.
+
+> Available for Ethereum Mainnet only
 
 **Request**
 
