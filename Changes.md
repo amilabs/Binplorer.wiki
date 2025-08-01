@@ -1,0 +1,1 @@
+The change history is the same for all chains and is available [there.](https://github.com/EverexIO/Ethplorer/wiki/Changes)
