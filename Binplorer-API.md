@@ -37,8 +37,7 @@ See personal API key usage limits below:
 
 ## Supported chains
 
-Binplorer exposes the same endpoints and API Keys for the [BNB Chain explorer](https://binplorer.com) and the [Ethereum Mainnet](https://ethplorer.io) at different base addresses:
-
+Binplorer exposes the same endpoints and API Keys for all explorers [Ethereum Mainnet](https://ethplorer.io), [BNB Chain explorer](https://binplorer.com), [Blast explorer](https://blastplorer.info), [Linea explorer](https://lineaplorer.build) and testnets at different base addresses.
 >For the blockchains other than Ethereum, consider ETH as it's own gas token in endpoints and responses. (BNB for BNB Chain, etc)
 
 
@@ -48,9 +47,9 @@ Network | Address
 **Ethereum Mainnet** | https://api.ethplorer.io/
 Ethereum Testnet Sepolia |https://sepolia-api.ethplorer.io/
 Ethereum Testnet Holesky |https://holesky-api.ethplorer.io/
+Ethereum Testnet Hoodi |https://hoodi-api.ethplorer.io/
 **Linea chain Mainnet** | https://api.lineaplorer.build/
 **Blast L2 Mainnet** | https://api.blastplorer.info/
-Blast L2 Testnet Sepolia | https://sepolia-api.blastplorer.info/
 Deprecated networks:
 ~~Ethereum Testnet Goerli~~ | ~https://goerli-api.ethplorer.io/~
 
@@ -132,6 +131,11 @@ Returns information about a token defined by its contract address.
             ts:              # last rate update timestamp,
         },
         owner:               # token owner address,
+        contractInfo: {      # token's contract data
+           creatorAddress:   # contract creator address,
+           creationTransactionHash: # contract creation transaction hash,
+           creationTimestamp:       # contract creation timestamp
+        },
         countOps:            # total count of token operations,
         txsCount:            # total number of transactions with token address,
         totalIn:             # total amount of incoming tokens,
@@ -141,9 +145,9 @@ Returns information about a token defined by its contract address.
         holdersCount:        # total numnber of token holders,
         issuancesCount:      # total count of token issuances,
         image:               # [optional] token image url,
-        description:         # [optional] token description,
         website:             # [optional] token website url,
         lastUpdated:         # last updated timestamp,
+
     }
 
 **Examples**
@@ -198,6 +202,17 @@ Additional parameters:
     {
         address: # address,
         ETH: {   # [optional] ETH specific information,
+            price: { # ETH current price information
+                rate:     # current rate,
+                currency: # token price currency (USD),
+                diff:     # 24 hours rate difference (in percent),
+                diff7d:   # 7 days rate difference (in percent),
+                diff30d:  # 30 days rate difference (in percent),
+                marketCapUsd:    # market cap (USD),
+                availableSupply: # available supply,
+                volume24h:       # 24 hours volume,
+                ts:              # last rate update timestamp
+            },
             balance:    # ETH balance (integer, may be slightly inaccurate on huge numbers),
             rawBalance: # balance in wei, as a string,
             totalIn:    # total incoming ETH value (showETHTotals parameter should be set to get this value),
@@ -205,11 +220,11 @@ Additional parameters:
         },
         contractInfo: {  # exists if the address is a contract
            creatorAddress:  # contract creator address,
-           transactionHash: # contract creation transaction hash,
-           timestamp:       # contract creation timestamp
+           creationTransactionHash: # contract creation transaction hash,
+           creationTimestamp:       # contract creation timestamp
         },
         tokenInfo:  # exists if the specified address is a token contract address (same format as token info),
-        tokens: [   # exists if the specified address has any token balances
+        tokens: [   # [optional] list of tokens in possession by the address
             {
                 tokenInfo:  # token data (same format as token info),
                 balance:    # token balance (integer, may be slightly inaccurate on huge numbers),
@@ -241,17 +256,24 @@ Returns information about a transaction.
 ***Response***
 
     {
-        hash:          # transaction hash,
-        timestamp:     # transaction block creation time,
-        blockNumber:   # transaction block number,
-        confirmations: # number of confirmations,
-        success:       # true if there were no errors during transaction execution,
-        from:          # source address,
-        to:            # destination address,
-        value:         # transaction value in ETH,
-        input:         # transaction input data (hex),
-        gasLimit:      # gas limit set to this transaction,
-        gasUsed:       # gas used for this transaction,
+        hash:               # transaction hash,
+        timestamp:          # transaction block creation time,
+        blockNumber:        # transaction block number,
+        confirmations:      # number of confirmations,
+        success:            # true if there were no errors during transaction execution,
+        transactionIndex:   # index of the transaction within the block (zero-based)
+        nonce:              # transaction nonce, number of previous transactions sent from the sender address
+        from:               # sender's address
+        to:                 # recipient's address, or null if contract creation
+        value:              # transaction value in the native network token (ETH, BNB, etc.)
+        rawValue:           # transaction value in the smallest unit of the native token (wei, gwei, etc.), as a string
+        input:              # transaction input data (hex-encoded), usually contract call data
+        gasLimit:           # maximum gas provided for this transaction
+        gasPrice:           # gas price set for this transaction (in the smallest unit of the native token per gas)
+        gasUsed:            # actual gas used by this transaction
+        methodId:           # 4-byte function selector (first 4 bytes of Keccak-256 hash of function signature)
+        functionName:       # human-readable function signature, if decodable (exactly as declared in the contract source code, e.g.         
+                              "transfer(address,uint256)")
         creates:       # address of created contract, if available,
         logs: [        # event logs
             {
@@ -384,6 +406,9 @@ Additional params
 	        to:              # destination address, if two addresses were involved,
             hash:            # transaction hash,
             value:           # transaction value in ETH,
+            rawValue:        # transaction value in wei, as a string,
+            usdPrice:        # ETH price in USD at the moment of transaction, precise to 4 decimal places
+            usdValue:        # transaction value in USD, precise to 4 decimal places,
             input:           # input data,
             success:         # true if the transaction was completed, false otherwise
         },
@@ -521,8 +546,6 @@ Returns an array containing up to 100 new tradable tokens sorted by creation tim
             ethTransfersCount:   # [optional] total number of ethereum operations,
             holdersCount:        # total numnber of token holders,
             issuancesCount:      # total count of token issuances,
-            image:               # [optional], token image url,
-            description:         # [optional] token description,
             website:             # [optional] token website url,
             lastUpdated:         # last update timestamp,
             added:               # timestamp when the token was added
@@ -563,6 +586,7 @@ Returns an array containing up to 100 new tradable tokens sorted by creation tim
 |102	|Invalid transaction hash format	|400	|
 |104	|Invalid address format	|406	|
 |108	|Invalid timestamp	|406	|
+|109	|Invalid limit	|406	|
 |111	|Address is required	|400	|
 |150	|Address is not a token contract	|400	|
 |404	|Transaction not found	|404	|
