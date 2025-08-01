@@ -1,1 +1,1 @@
-Welcome to the Binplorer wiki!
+[The Binplorer's public API](https://github.com/amilabs/Binplorer/wiki/Binplorer-API)
