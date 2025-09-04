@@ -308,7 +308,7 @@ Returns a list of the last operations on a token.
 
 Additional params
 
-    type: [**transfer**|mint|burn]         # Show operations only of specified type.
+    type: [**all**|mint|burn]         # Show operations only of specified type.
     limit: {int}                           # Maximum number of operations to show. Can not be more than 1000, the default is 10.
     timestamp: {Unix timestamp}            # Starting offset for listing operations.
 
@@ -335,9 +335,9 @@ Show last 10 operations across all available tokens:
 
     /getTokenHistory?apiKey=freekey
 
-Show last 5 transfers for token at address 0xff71cb760666ab06aa73f34995b42dd4b85ea07b:
+Show last 5 mints for token at address 0xff71cb760666ab06aa73f34995b42dd4b85ea07b:
 
-    /getTokenHistory/0xff71cb760666ab06aa73f34995b42dd4b85ea07b?apiKey=freekey&type=transfer&limit=5
+    /getTokenHistory/0xff71cb760666ab06aa73f34995b42dd4b85ea07b?apiKey=freekey&type=mint&limit=5
 ***
 
 ### Get last address operations
@@ -347,7 +347,6 @@ Returns a list of the last operations involving an address.
 **Request**
 
     /getAddressHistory/{address}
-    type: [**transfer**|mint|burn]         # Show operations only of specified type.
     limit: {int}                           # Maximum number of operations to show. Can not be more than 1000, the default is 10.
     timestamp: {Unix timestamp}            # Starting offset for listing operations.
 
@@ -355,7 +354,6 @@ Returns a list of the last operations involving an address.
 Additional parameters
 
     token: {contract address}         # Show operations with only the specified token.
-    type: [**transfer**|mint|burn]        # Show operations only of specified type.
     limit: {int}                      # Maximum number of operations to show. Can not be more than 1000, the default is 10.
     timestamp: {Unix timestamp}       # Starting offset for listing operations.
 
@@ -380,7 +378,7 @@ Additional parameters
 
 Show last transfers for address 0x1f5006dff7e123d550abc8a4c46792518401fcaf:
 
-    /getAddressHistory/0x1f5006dff7e123d550abc8a4c46792518401fcaf?apiKey=freekey&type=transfer
+    /getAddressHistory/0x1f5006dff7e123d550abc8a4c46792518401fcaf?apiKey=freekey
 ***
 
 ### Get address transactions
